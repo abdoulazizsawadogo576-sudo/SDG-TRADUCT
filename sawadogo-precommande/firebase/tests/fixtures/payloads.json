@@ -1,0 +1,101 @@
+{
+  "product": {
+    "id": "p1",
+    "name": "iPhone 15 Pro",
+    "description": "Neuf, sous blister.",
+    "specs": [
+      {
+        "label": "Mémoire",
+        "value": "256 Go"
+      }
+    ],
+    "price": 650000,
+    "categoryId": "cat-telephones-et-tablettes",
+    "availability": "preorder",
+    "media": [
+      {
+        "id": "m1",
+        "type": "image",
+        "url": "https://example.com/m1.jpg",
+        "storagePath": "products/p1/m1.jpg"
+      }
+    ],
+    "mainMediaId": "m1",
+    "createdAt": 1,
+    "updatedAt": 2,
+    "deleted": false
+  },
+  "productNoCategory": {
+    "id": "p1",
+    "name": "iPhone 15 Pro",
+    "description": "Neuf, sous blister.",
+    "specs": [
+      {
+        "label": "Mémoire",
+        "value": "256 Go"
+      }
+    ],
+    "price": 650000,
+    "categoryId": null,
+    "availability": "preorder",
+    "media": [
+      {
+        "id": "m1",
+        "type": "image",
+        "url": "https://example.com/m1.jpg",
+        "storagePath": "products/p1/m1.jpg"
+      }
+    ],
+    "mainMediaId": "m1",
+    "createdAt": 1,
+    "updatedAt": 2,
+    "deleted": false
+  },
+  "productDeleted": {
+    "id": "p1",
+    "name": "iPhone 15 Pro",
+    "description": "Neuf, sous blister.",
+    "specs": [
+      {
+        "label": "Mémoire",
+        "value": "256 Go"
+      }
+    ],
+    "price": 650000,
+    "categoryId": "cat-telephones-et-tablettes",
+    "availability": "preorder",
+    "media": [],
+    "mainMediaId": "m1",
+    "createdAt": 1,
+    "updatedAt": 2,
+    "deleted": true
+  },
+  "category": {
+    "id": "cat-gaming",
+    "name": "Gaming",
+    "position": 7,
+    "updatedAt": 3,
+    "deleted": false
+  },
+  "settings": {
+    "shopName": "SAWADOGO PRÉCOMMANDE",
+    "description": "Vos articles importés de Chine, livrés au Burkina Faso. Téléphones, montres, mode, électronique et bien plus, sur commande ou en précommande.",
+    "whatsappNumber": "+226 54 23 18 37",
+    "whatsappMessage": "Bonjour, je suis intéressé(e) par ce produit : [NOM DU PRODUIT].\nPrix affiché : [PRIX] FCFA.\nJe voudrais avoir plus d'informations sur la disponibilité et les conditions de précommande.",
+    "deliveryInfo": "Livraison à Ouagadougou et envoi dans les autres villes du Burkina Faso. Contactez-nous sur WhatsApp pour connaître les frais.",
+    "airFreightDelay": "10 à 21 jours",
+    "seaFreightDelay": "45 à 75 jours",
+    "preorderTerms": "Un acompte est demandé pour valider la précommande. Le solde est réglé à la réception du produit.",
+    "primaryColor": 4279308561,
+    "accentColor": 4290287166,
+    "backgroundColor": 4294637812,
+    "logo": {
+      "id": "m1",
+      "type": "image",
+      "url": "https://example.com/m1.jpg",
+      "storagePath": "products/p1/m1.jpg"
+    },
+    "banner": null,
+    "updatedAt": 4
+  }
+}

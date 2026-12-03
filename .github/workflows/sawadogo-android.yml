@@ -1,0 +1,129 @@
+name: Sawadogo Précommande - tests et APK
+
+on:
+  push:
+    paths:
+      - "sawadogo-precommande/**"
+      - ".github/workflows/sawadogo-android.yml"
+  workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: sawadogo-precommande
+
+permissions:
+  contents: write
+
+env:
+  FLUTTER_VERSION: "3.50.1"
+
+jobs:
+  tests:
+    name: Analyse et tests Flutter
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+  firebase-rules:
+    name: Tests des règles Firebase (émulateur)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci || npm install
+        working-directory: sawadogo-precommande/firebase
+      - run: npm test
+        working-directory: sawadogo-precommande/firebase
+
+  apk:
+    name: Compilation des APK
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+
+      # Clé de signature : secrets du dépôt (jamais dans le code).
+      # Sans ces secrets, l'APK release est produit NON signé.
+      - name: Préparer la clé de signature
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > android/app/release.jks
+            {
+              echo "storeFile=app/release.jks"
+              echo "storePassword=$KEYSTORE_PASSWORD"
+              echo "keyAlias=$KEY_ALIAS"
+              echo "keyPassword=$KEY_PASSWORD"
+            } > android/key.properties
+            echo "SIGNED=1" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Secrets de signature absents : APK release non signé."
+            echo "SIGNED=0" >> "$GITHUB_ENV"
+          fi
+
+      - name: APK debug
+        run: flutter build apk --debug --dart-define-from-file=config/firebase.json
+
+      - name: APK release
+        run: |
+          # Sans clé, Gradle produit app-release-unsigned.apk que l'outil
+          # Flutter ne reconnaît pas toujours : on vérifie nous-mêmes.
+          flutter build apk --release --dart-define-from-file=config/firebase.json || echo "flutter a signalé une erreur, vérification des fichiers..."
+          find build/app/outputs -name "*.apk" -print
+
+      - name: Rassembler les APK
+        run: |
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-debug.apk dist/sawadogo-precommande-debug.apk
+          if [ "$SIGNED" = "1" ]; then
+            cp build/app/outputs/flutter-apk/app-release.apk dist/sawadogo-precommande-release.apk
+          else
+            f=$(find build/app/outputs/apk/release -name "*.apk" | head -n1)
+            test -n "$f" || { echo "Aucun APK release produit"; exit 1; }
+            cp "$f" dist/sawadogo-precommande-release-unsigned.apk
+          fi
+          ( cd dist && sha256sum *.apk > SHA256SUMS.txt )
+          ls -la dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-sawadogo-precommande
+          path: sawadogo-precommande/dist/
+
+      - name: Publier dans les Releases GitHub (apk-latest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete apk-latest --cleanup-tag -y || true
+          gh release create apk-latest dist/* \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "APK Sawadogo Précommande (dernière version)" \
+            --notes "Compilé automatiquement depuis ${GITHUB_REF_NAME} (${GITHUB_SHA::7})."
