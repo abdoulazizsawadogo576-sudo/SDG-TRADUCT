@@ -24,6 +24,18 @@ catalogue web. Comptez 30 minutes. Vous avez besoin d'un compte Google.
    buckets de la région US) : un petit catalogue reste en général gratuit.
    Fixez une **alerte de budget** (ex. 5 €) dans Google Cloud › Facturation.
 
+### Sans carte bancaire : photos et vidéos sur Cloudinary
+
+Si le forfait Blaze est refusé, les fichiers peuvent être hébergés sur
+Cloudinary (gratuit, sans carte). Compte cloudinary.com › Settings › Upload ›
+Upload presets › Add : nom `sawadogo_catalogue`, Signing mode **Unsigned**,
+Asset folder `sawadogo`, « Disallow public ID » activé. Renseignez ensuite
+`CLOUDINARY_CLOUD_NAME` et `CLOUDINARY_UPLOAD_PRESET` dans
+`config/firebase.json`. Quand ces deux valeurs sont présentes, l'application
+envoie les fichiers sur Cloudinary au lieu de Firebase Storage. Aucun secret
+n'est placé dans l'APK ; les anciens fichiers ne sont pas supprimés
+automatiquement (console Cloudinary › Assets).
+
 ## Étape 3 — Déclarer l'application Android et le site
 
 1. Paramètres du projet (roue dentée) › **Vos applications** › icône Android :

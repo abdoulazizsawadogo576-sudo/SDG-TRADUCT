@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 
+import 'cloudinary_uploader.dart';
 import 'firebase_bootstrap.dart';
 import 'remote_gateway.dart';
 
@@ -18,6 +19,11 @@ class FirebaseRemoteGateway implements RemoteGateway {
 
   FirebaseFirestore get _db => FirebaseFirestore.instance;
   FirebaseStorage get _storage => FirebaseStorage.instance;
+
+  /// Photos et vidéos hébergées sur Cloudinary si configuré, sinon sur
+  /// Firebase Storage.
+  final CloudinaryUploader? _cloudinary =
+      CloudinaryUploader.isConfigured ? CloudinaryUploader() : null;
 
   @override
   bool get isConfigured => FirebaseBootstrap.isReady;
@@ -130,6 +136,8 @@ class FirebaseRemoteGateway implements RemoteGateway {
   @override
   Future<String> uploadFile(
       File file, String storagePath, String contentType) async {
+    final cloudinary = _cloudinary;
+    if (cloudinary != null) return cloudinary.upload(file, contentType);
     try {
       final ref = _storage.ref(storagePath);
       // `putFile` se termine quand le serveur a reçu le fichier complet.
@@ -151,6 +159,9 @@ class FirebaseRemoteGateway implements RemoteGateway {
 
   @override
   Future<void> deleteFile(String storagePath) async {
+    // Un envoi « unsigned » ne permet pas la suppression : les anciens
+    // fichiers restent sur Cloudinary (supprimables depuis sa console).
+    if (_cloudinary != null) return;
     try {
       await _storage.ref(storagePath).delete();
     } on FirebaseException catch (e) {
